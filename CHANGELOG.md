@@ -13,7 +13,7 @@
 _This version does not introduce any user-facing changes._
 -->
 
-## Unreleased
+## 0.4.0 - 2026-12-30
 
 ### 🎉 New features
 
@@ -23,6 +23,10 @@ _This version does not introduce any user-facing changes._
 ### 🐛 Bug fixes
 
 - [ios] Keep the reading place when the viewer changes size.
+- [ios] Start a document at its top when another one was already open.
+- [android] Load a document once when several props change together, instead of once each.
+
+**Full Changelog**: https://github.com/kishannareshpal/expo-pdf/compare/v0.3.2...v0.4.0
 
 ## 0.3.2 - 2026-03-24
 
