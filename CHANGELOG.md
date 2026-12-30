@@ -13,6 +13,15 @@
 _This version does not introduce any user-facing changes._
 -->
 
+## 0.4.1 - 2026-12-30
+
+### 🐛 Bug fixes
+
+- [android] Stop crashing with "Cannot round NaN value" when the viewer has no width or height.
+- [android] Stop crashing when the viewer closes while its pages are being drawn.
+
+**Full Changelog**: https://github.com/kishannareshpal/expo-pdf/compare/v0.4.0...v0.4.1
+
 ## 0.4.0 - 2026-12-30
 
 ### 🎉 New features
