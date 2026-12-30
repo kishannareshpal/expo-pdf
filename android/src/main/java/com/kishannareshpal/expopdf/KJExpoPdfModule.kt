@@ -63,6 +63,14 @@ class KJExpoPdfModule : Module() {
       Prop("autoScale") { view: KJExpoPdfView, enabled: Boolean? ->
          view.setAutoScaleEnabled(enabled)
       }
+
+      Prop("cropMargins") { view: KJExpoPdfView, enabled: Boolean? ->
+        view.setCropMarginsEnabled(enabled)
+      }
+
+      OnViewDidUpdateProps { view: KJExpoPdfView ->
+        view.didUpdateProps()
+      }
     }
   }
 }

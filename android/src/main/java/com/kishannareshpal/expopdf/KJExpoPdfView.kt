@@ -23,6 +23,7 @@ class KJExpoPdfView(context: Context, appContext: AppContext) : ExpoView(context
     internal val DEFAULT_CONTENT_PADDING = Rect(0, 0, 0, 0)
     internal val DEFAULT_FIT_MODE = FitMode.both
     internal val DEFAULT_PAGE_COLOR_INVERTED_ENABLED = false
+    internal const val DEFAULT_CROP_MARGINS_ENABLED = false
   }
 
   private val onLoadComplete by EventDispatcher()
@@ -46,6 +47,8 @@ class KJExpoPdfView(context: Context, appContext: AppContext) : ExpoView(context
   private var fitMode: FitMode = DEFAULT_FIT_MODE
   private var autoScaleEnabled: Boolean = DEFAULT_AUTO_SCALE_ENABLED
   private var isPageColorInverted: Boolean = DEFAULT_PAGE_COLOR_INVERTED_ENABLED
+  private var isCropMarginsEnabled: Boolean = DEFAULT_CROP_MARGINS_ENABLED
+  private var needsReload: Boolean = false
 
   internal val pdfView = PDFView(context, null).apply {
     layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
@@ -77,17 +80,17 @@ class KJExpoPdfView(context: Context, appContext: AppContext) : ExpoView(context
       this.reportError(ErrorCode.invalidUri, "The provided URI is invalid")
     }
 
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setPassword(password: String?) {
     this.password = password;
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setPagingEnabled(enabled: Boolean?) {
     this.isPagingEnabled = enabled ?: DEFAULT_PAGING_ENABLED
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setDoubleTapZoomEnabled(enabled: Boolean?) {
@@ -97,31 +100,44 @@ class KJExpoPdfView(context: Context, appContext: AppContext) : ExpoView(context
 
   fun setHorizontalModeEnabled(enabled: Boolean?) {
     this.isHorizontalModeEnabled = enabled ?: DEFAULT_HORIZONTAL_MODE_ENABLED
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setPageGap(pageGap: Int?) {
     this.pageGap = pageGap ?: DEFAULT_PAGE_GAP
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setContentPadding(rect: Rect?) {
     this.contentPadding = rect ?: DEFAULT_CONTENT_PADDING
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setFitMode(mode: FitMode?) {
     this.fitMode = mode ?: DEFAULT_FIT_MODE
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setPageColorInverted(enabled: Boolean?) {
     this.isPageColorInverted = enabled ?: DEFAULT_PAGE_COLOR_INVERTED_ENABLED
-    this.reloadPdf()
+    this.needsReload = true
   }
 
   fun setAutoScaleEnabled(enabled: Boolean?) {
     this.autoScaleEnabled = enabled ?: DEFAULT_AUTO_SCALE_ENABLED
+    this.needsReload = true
+  }
+
+  fun setCropMarginsEnabled(enabled: Boolean?) {
+    this.isCropMarginsEnabled = enabled ?: DEFAULT_CROP_MARGINS_ENABLED
+    this.needsReload = true
+  }
+
+  /** Loads once all the props are set, as most of them need it. */
+  fun didUpdateProps() {
+    if (!this.needsReload) return
+
+    this.needsReload = false
     this.reloadPdf()
   }
 
@@ -153,6 +169,7 @@ class KJExpoPdfView(context: Context, appContext: AppContext) : ExpoView(context
       .nightMode(this.isPageColorInverted)
       .spacing(this.pageGap)
       .autoCenterOnResize(this.autoScaleEnabled)
+      .cropMargins(this.isCropMarginsEnabled)
       .contentPadding(
         this.contentPadding.left,
         this.contentPadding.top,

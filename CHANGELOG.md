@@ -17,7 +17,7 @@ _This version does not introduce any user-facing changes._
 
 ### 🎉 New features
 
-- [ios] Add `cropMargins` to crop the blank margins around the content of the pages.
+- [ios|android] Add `cropMargins` to crop the blank margins around the content of the pages.
 - [ios] Add `scrollsToTop` to stop taps at the top of the screen from scrolling to the start of the document.
 
 ### 🐛 Bug fixes

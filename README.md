@@ -250,7 +250,7 @@ export const App = () => {
       <td><code>false</code></td>
     </tr>
     <tr>
-      <td><code>cropMargins</code> (iOS)</td>
+      <td><code>cropMargins</code></td>
       <td>No</td>
       <td><code>boolean</code></td>
       <td>Crops the blank margins around the content of the pages, keeping a thin one. Useful for scans placed on a larger blank page.</td>

@@ -80,8 +80,6 @@ type BaseProps = ViewProps & {
    * Every page loses the same width, so they all stay at the same scale.
    *
    * Defaults to false.
-   *
-   * @platform ios
    */
   cropMargins?: boolean;
 
