@@ -250,6 +250,20 @@ export const App = () => {
       <td><code>false</code></td>
     </tr>
     <tr>
+      <td><code>cropMargins</code> (iOS)</td>
+      <td>No</td>
+      <td><code>boolean</code></td>
+      <td>Crops the blank margins around the content of the pages, keeping a thin one. Useful for scans placed on a larger blank page.</td>
+      <td><code>false</code></td>
+    </tr>
+    <tr>
+      <td><code>scrollsToTop</code> (iOS)</td>
+      <td>No</td>
+      <td><code>boolean</code></td>
+      <td>Whether a tap at the very top of the screen scrolls to the start of the document. Turn it off when you have buttons there.</td>
+      <td><code>true</code></td>
+    </tr>
+    <tr>
       <td><code>autoScale</code></td>
       <td>No</td>
       <td><code>boolean</code></td>

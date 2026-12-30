@@ -54,6 +54,18 @@ public class KJExpoPdfModule: Module {
       Prop("autoScale") { (view: KJExpoPdfView, enabled: Bool?) in
         view.setAutoScaleEnabled(enabled)
       }
+
+      Prop("cropMargins") { (view: KJExpoPdfView, enabled: Bool?) in
+        view.setCropMarginsEnabled(enabled)
+      }
+
+      Prop("scrollsToTop") { (view: KJExpoPdfView, enabled: Bool?) in
+        view.setScrollsToTop(enabled)
+      }
+
+      OnViewDidUpdateProps { (view: KJExpoPdfView) in
+        view.didUpdateProps()
+      }
     }
   }
 }

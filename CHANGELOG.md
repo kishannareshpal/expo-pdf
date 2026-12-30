@@ -13,6 +13,17 @@
 _This version does not introduce any user-facing changes._
 -->
 
+## Unreleased
+
+### 🎉 New features
+
+- [ios] Add `cropMargins` to crop the blank margins around the content of the pages.
+- [ios] Add `scrollsToTop` to stop taps at the top of the screen from scrolling to the start of the document.
+
+### 🐛 Bug fixes
+
+- [ios] Keep the reading place when the viewer changes size.
+
 ## 0.3.2 - 2026-03-24
 
 ### 🐛 Bug Fixes

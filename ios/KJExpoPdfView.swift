@@ -13,6 +13,8 @@ class KJExpoPdfView: ExpoView {
   static let DEFAULT_FIT_MODE = FitMode.both
   static let DEFAULT_AUTO_SCALE_ENABLED = true
   static let DEFAULT_PAGE_COLOR_INVERTED_ENABLED = false
+  static let DEFAULT_CROP_MARGINS_ENABLED = false
+  static let DEFAULT_SCROLLS_TO_TOP = true
 
   let onLoadComplete = EventDispatcher()
   let onPageChanged = EventDispatcher()
@@ -41,6 +43,12 @@ class KJExpoPdfView: ExpoView {
   private var fitMode: FitMode = DEFAULT_FIT_MODE
   private var isAutoScaleEnabled: Bool = DEFAULT_AUTO_SCALE_ENABLED
   private var isPageColorInverted: Bool = DEFAULT_PAGE_COLOR_INVERTED_ENABLED
+  private var isCropMarginsEnabled: Bool = DEFAULT_CROP_MARGINS_ENABLED
+  private var scrollsToTop: Bool = DEFAULT_SCROLLS_TO_TOP
+
+  private var needsReload: Bool = false
+  /// Tells a load that is still measuring margins that a newer one has replaced it.
+  private var currentLoad: Int = 0
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -99,7 +107,7 @@ class KJExpoPdfView: ExpoView {
     }
 
     self.documentURL = parsedURL
-    self.reloadPdf()
+    self.needsReload = true
   }
 
   func setPassword(_ password: String?) {
@@ -108,8 +116,29 @@ class KJExpoPdfView: ExpoView {
     // Reload the PDF as it needs to perform the unlock attempt
     // if password has been set, or lock if password's been removed
     if self.pdfView.document?.isLocked == true {
-      self.reloadPdf()
+      self.needsReload = true
     }
+  }
+
+  func setCropMarginsEnabled(_ enabled: Bool?) {
+    let isEnabled = enabled ?? Self.DEFAULT_CROP_MARGINS_ENABLED
+    guard isEnabled != self.isCropMarginsEnabled else { return }
+
+    self.isCropMarginsEnabled = isEnabled
+    self.needsReload = true
+  }
+
+  func setScrollsToTop(_ enabled: Bool?) {
+    self.scrollsToTop = enabled ?? Self.DEFAULT_SCROLLS_TO_TOP
+    self.pdfView.applyScrollsToTop(self.scrollsToTop)
+  }
+
+  /// Loads once all the props are set, as more than one of them can need it.
+  func didUpdateProps() {
+    guard self.needsReload else { return }
+
+    self.needsReload = false
+    self.reloadPdf()
   }
 
   func setPagingEnabled(_ enabled: Bool?) {
@@ -221,6 +250,8 @@ class KJExpoPdfView: ExpoView {
   }
 
   private func reloadPdf() {
+    self.currentLoad += 1
+
     guard let document = self.loadDocument() else {
       return
     }
@@ -241,10 +272,31 @@ class KJExpoPdfView: ExpoView {
         )
       }
     }
+
+    guard self.isCropMarginsEnabled, !document.isLocked, let documentURL else {
+      self.show(document)
+      return
+    }
+
+    let load = self.currentLoad
+    let password = self.password
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let cropBoxes = MarginCropper.cropBoxes(url: documentURL, password: password)
+      DispatchQueue.main.async {
+        guard let self, load == self.currentLoad else { return }
+        for (index, cropBox) in cropBoxes {
+          document.page(at: index)?.setBounds(cropBox, for: .cropBox)
+        }
+        self.show(document)
+      }
+    }
+  }
+
+  private func show(_ document: PDFDocument) {
     self.pdfView.document = document
+    self.pdfView.applyScrollsToTop(self.scrollsToTop)
 
-    self.autoScale(resetScrollOffset: !self.isFirstLayoutComplete)
-
+    self.autoScale(resetScrollOffset: true)
   }
 
   private func loadDocument() -> PDFDocument? {

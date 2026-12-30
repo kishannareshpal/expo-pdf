@@ -72,6 +72,28 @@ type BaseProps = ViewProps & {
    * Defaults to false.
    */
   pageColorInverted?: boolean;
+
+  /**
+   * Crops the blank margins around the content of the pages, keeping a thin one.
+   * - This is useful for scans that were placed on a larger blank page, which look small otherwise.
+   *
+   * Every page loses the same width, so they all stay at the same scale.
+   *
+   * Defaults to false.
+   *
+   * @platform ios
+   */
+  cropMargins?: boolean;
+
+  /**
+   * Whether a tap at the very top of the screen scrolls to the start of the document.
+   * - Turn it off when you have buttons there, as they would also scroll it.
+   *
+   * Defaults to true.
+   *
+   * @platform ios
+   */
+  scrollsToTop?: boolean;
 }
 
 type NativePdfViewProps = BaseProps & {
@@ -130,6 +152,8 @@ export const PdfView = ({
       fitMode={props.fitMode}
       autoScale={props.autoScale}
       pageColorInverted={props.pageColorInverted}
+      cropMargins={props.cropMargins}
+      scrollsToTop={props.scrollsToTop}
       onLoadComplete={forwardNativeEventTo(onLoadComplete)}
       onPageChanged={forwardNativeEventTo(onPageChanged)}
       onError={forwardNativeEventTo(onError)}
